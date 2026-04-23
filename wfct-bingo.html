@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WFCT Challenges</title>
+  <style>
+    :root {
+      --ink: #fff8e7;
+      --muted: rgba(255, 248, 231, 0.72);
+      --glass: rgba(12, 18, 24, 0.62);
+      --glass-strong: rgba(14, 18, 24, 0.82);
+      --line: rgba(255, 248, 231, 0.24);
+      --gold: #ffd56a;
+      --blue: #7ddfff;
+      --pink: #ff7adf;
+      --green: #a9ff8f;
+      --shadow: 0 26px 70px rgba(0, 0, 0, 0.48);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    html {
+      min-height: 100%;
+      background: #091014;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 216, 105, 0.34), transparent 25rem),
+        linear-gradient(180deg, rgba(4, 8, 12, 0.36), rgba(4, 8, 12, 0.88)),
+        url("F95kIyFJBfnXUKrHOXWKssgA5Q.jpg") center top / cover fixed;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      background:
+        linear-gradient(90deg, rgba(9, 16, 20, 0.88), transparent 21%, transparent 79%, rgba(9, 16, 20, 0.88)),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 14px);
+      mix-blend-mode: screen;
+    }
+
+    body::after {
+      background: radial-gradient(circle at 50% 50%, transparent 0 46%, rgba(2, 4, 7, 0.68) 100%);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 52px 0 72px;
+    }
+
+    .hero {
+      position: relative;
+      padding: clamp(28px, 5vw, 58px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: calc(var(--radius) + 10px);
+      background:
+        linear-gradient(135deg, rgba(255, 213, 106, 0.16), transparent 35%),
+        linear-gradient(180deg, rgba(8, 12, 18, 0.72), rgba(8, 12, 18, 0.45));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px) saturate(140%);
+      overflow: hidden;
+      animation: rise-in 700ms ease both;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -110px;
+      top: -130px;
+      border-radius: 50%;
+      background: conic-gradient(from 120deg, var(--gold), var(--blue), var(--pink), var(--green), var(--gold));
+      filter: blur(42px);
+      opacity: 0.42;
+      animation: slow-spin 14s linear infinite;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 213, 106, 0.42);
+      border-radius: 999px;
+      color: var(--gold);
+      background: rgba(255, 213, 106, 0.1);
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      position: relative;
+      max-width: 860px;
+      margin: 0;
+      font-size: clamp(3rem, 9vw, 7.4rem);
+      line-height: 0.88;
+      letter-spacing: -0.07em;
+      text-wrap: balance;
+      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    .intro {
+      position: relative;
+      max-width: 760px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      line-height: 1.7;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 22px 0;
+      animation: rise-in 700ms 120ms ease both;
+    }
+
+    .stat,
+    .search {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--glass);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(16px) saturate(140%);
+    }
+
+    .stat {
+      min-width: 170px;
+      padding: 16px 20px;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--gold);
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      padding: 19px 0;
+      color: var(--ink);
+      background: transparent;
+      font: 700 1rem/1.2 "Trebuchet MS", Verdana, sans-serif;
+    }
+
+    .search input::placeholder {
+      color: rgba(255, 248, 231, 0.48);
+    }
+
+    .challenge-list {
+      display: grid;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .challenge {
+      --delay: 0ms;
+      display: grid;
+      grid-template-columns: minmax(52px, 76px) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(12, 18, 24, 0.78), rgba(12, 18, 24, 0.46));
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(18px) saturate(150%);
+      animation: rise-in 650ms var(--delay) ease both;
+    }
+
+    .challenge.no-power-two {
+      grid-template-columns: minmax(52px, 76px) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .number {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      border-radius: 22px;
+      color: #181108;
+      background:
+        radial-gradient(circle at 30% 25%, #fff9c7, transparent 34%),
+        linear-gradient(135deg, #ffe28b, #d88920);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 14px 30px rgba(216, 137, 32, 0.28);
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      font-weight: 900;
+    }
+
+    .bubble {
+      min-height: 120px;
+      padding: 18px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bubble h2 {
+      margin: 0 0 10px;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .bubble p {
+      margin: 0;
+      font-size: clamp(1rem, 1.7vw, 1.18rem);
+      line-height: 1.48;
+    }
+
+    .normal {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)),
+        rgba(12, 18, 24, 0.5);
+    }
+
+    .normal h2 {
+      color: var(--gold);
+    }
+
+    .power {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box,
+        conic-gradient(from var(--angle), #ff4fd8, #56e3ff, #9dff74, #ffd56a, #ff4fd8) border-box;
+      box-shadow: 0 0 30px rgba(86, 227, 255, 0.12);
+      animation: border-spin 4.5s linear infinite;
+    }
+
+    .power::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 19px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), transparent 52%);
+      pointer-events: none;
+    }
+
+    .power h2 {
+      color: #9dfffe;
+    }
+
+    .no-results {
+      display: none;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: var(--glass);
+      text-align: center;
+      backdrop-filter: blur(16px);
+    }
+
+    @property --angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes border-spin {
+      to {
+        --angle: 360deg;
+      }
+    }
+
+    @keyframes slow-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      .toolbar,
+      .challenge,
+      .challenge.no-power-two {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        display: grid;
+      }
+
+      .challenge {
+        gap: 12px;
+      }
+
+      .number {
+        min-height: 64px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">WFCT Event Board</p>
+      <h1 id="page-title">WFCT Challenges</h1>
+      <p class="intro">
+        Match with a Free Company buddy who has the same numbered square, complete the normal challenge,
+        then push for the rainbow power-ups to make that square worth even better rewards.
+      </p>
+    </section>
+
+    <section class="toolbar" aria-label="Challenge tools">
+      <div class="stat" aria-live="polite">
+        <strong id="challengeCount">0</strong>
+        <span>Challenges</span>
+      </div>
+      <label class="search">
+        <span class="sr-only">Search challenges</span>
+        <input id="searchInput" type="search" placeholder="Search challenge text, power-ups, or numbers...">
+      </label>
+    </section>
+
+    <section id="challengeList" class="challenge-list" aria-live="polite"></section>
+    <p id="noResults" class="no-results">No matching bingo challenges found.</p>
+  </main>
+
+  <script>
+    /*
+      To use a Google Sheet:
+      1. Put normal challenges in column A, power-up 1 in column B, and power-up 2 in column C.
+      2. Publish the sheet as CSV.
+      3. Paste the CSV link between the quotes below.
+
+      If SHEET_CSV_URL is blank, the page uses the editable fallback list under fallbackChallenges.
+    */
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1_yIPH7Ly8-oYcWlU4EonsbJSVgMtEZXcYo24xPi6_04/export?format=csv&gid=0";
+
+    const fallbackChallenges = [
+      { normal: "Do A Dawntrail Extreme (Besides Current)", powerOne: "Get A Mount To Drop", powerTwo: "Parse 95 or higher" },
+      { normal: "Complete Shinryu Unreal", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete a Frontline Match", powerOne: "Win the match", powerTwo: "" },
+      { normal: "Complete Another Mechant's Tale (Advanced) (All 3 Bosses)", powerOne: "Have no deaths", powerTwo: "" },
+      { normal: "Complete The Hidden Path in Another Merchant's Tale (Variant)", powerOne: "Have no vuln stacks", powerTwo: "" },
+      { normal: "Complete Expert Roulette", powerOne: "Use A No Healer Comp", powerTwo: "" },
+      { normal: "Complete Treasure Maps and 1 Instance of Treasure Dungeon", powerOne: "Get to the Final Round", powerTwo: "" },
+      { normal: "Play 10 Triple Triad Matches against someone in the FC", powerOne: "Win a majority", powerTwo: "" },
+      { normal: "Kill 5 Fates Together in any Dawntrail Zone", powerOne: "Spawn a Forbidden", powerTwo: "" },
+      { normal: "Complete 10 Floors in the Deep Dungeon", powerOne: "Get 5 or more treasures", powerTwo: "" },
+      { normal: "Complete 5 SEs together in Field Operation", powerOne: "No Deaths", powerTwo: "" },
+      { normal: "Complete Trials, Normal Raids, Alliance Roulettes", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete Leveling, High Level, Level Cap Roulettes", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M10 with a Summer Glam On", powerOne: "Get killed by each brother once", powerTwo: "" },
+      { normal: "Complete M9 with a Master / Dominatrix Glam", powerOne: "Let her get to max stacks", powerTwo: "" },
+      { normal: "Complete M5 with a Disco Glam On", powerOne: "Pass Every Dance Challenge", powerTwo: "" },
+      { normal: "Complete M6 with an Artist Glam On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M2 with a Yellow / Black Glam On", powerOne: "Fall In Love 3 Times", powerTwo: "" },
+      { normal: "Complete Zelenia trial w/ a Knight Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M1 with a Cat Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M3 with a Fire Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M4 with a Thunder Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M7 with a City Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M8 with a Earth or Wind Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M11 with a King or Queen Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete M12 with a Dragon Outfit On", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete Jeuno the First Walk", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete San d'Oria the Second Walk", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete Windwurst the Third Walk", powerOne: "No Vulns", powerTwo: "" },
+      { normal: "Complete Euno Extreme", powerOne: "Get A Mount To Drop", powerTwo: "Parse 95 or higher" },
+      { normal: "Complete A Hunt Train", powerOne: "Get Full Credit on Every Boss", powerTwo: "" },
+      { normal: "Complete M9S", powerOne: "Get Boss to Max Stacks", powerTwo: "" },
+      { normal: "Complete M10S", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Floors 1-30 of Pilgrim's Traverse", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 30-50 of Pilgrim's Traverse", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 50-70 of Pilgrim's Traverse", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 70-80 of Pilgrim's Traverse", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 80-90 of Pilgrim's Traverse", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 90-100 of Pilgrim's Traverse", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 1-30 of Pilgrim's Traverse (Solo)", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 30-50 of Pilgrim's Traverse (Solo)", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 50-70 of Pilgrim's Traverse (Solo)", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Floors 70-100 of Pilgrim's Traverse (Solo)", powerOne: "Find 4 or more Hidden Treasures", powerTwo: "" },
+      { normal: "Complete Tender Valley with No Tanks", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Strayborough Deadwalk with No Healers", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Yuweyawata Field Station with All DPS", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Underkeep with No Tanks", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Meso Terminal with No Healers", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Mistwake with All DPS", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Ihuykatumu with All Casters", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Worqor Zormor with No Tanks", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete The Skydeep Cenote with No Healers", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Vanguard with All Healers", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Origenics with All Melee", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Jeuno, San'Oria, and Windwurst", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Master A Job in Field Operations", powerOne: "Master 2", powerTwo: "" },
+      { normal: "Complete Windwurst the Third Walk in your best Shantotto outfit", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete The Clyteum", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete The Clyteum with No Tanks", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete The Clyteum with No Healers", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete The Cylteum with All DPS", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Enuo Normal with No Tanks", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Enuo Normal with No Healers", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete The New Crystal Conflict Stage As a DPS", powerOne: "Win the Match", powerTwo: "" },
+      { normal: "Complete The New Crystal Conflict Stage As a Tank", powerOne: "Win the Match", powerTwo: "" },
+      { normal: "Complete The New Crystal Conflict Stage As a Healer", powerOne: "Win the Match", powerTwo: "" },
+      { normal: "Complete Frontline Roulette as a Full Party of DPS", powerOne: "Win the Match", powerTwo: "" },
+      { normal: "Complete Frontline Roulette as a Full Party of Healers", powerOne: "Win the Match", powerTwo: "" },
+      { normal: "Complete Frontline Roulette as a Full Party of Tanks", powerOne: "Win the Match", powerTwo: "" },
+      { normal: "Complete Enuo Normal or Extreme with a glam for the Void", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete 3 or more Phantom Weapons (Bases or Upgrades)", powerOne: "Complete an entire weapon from base to current", powerTwo: "" },
+      { normal: "Use Duty Support to Complete Dusk Vigil", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Use Duty Support to Complete Shisui of the Violet Tides", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Shinryu Unreal as a DPS", powerOne: "Parse 75 or higher", powerTwo: "" },
+      { normal: "Complete Shinryu Unreal as a Tank", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Shinryu Unreal as a Healer", powerOne: "Have no one die due to insufficient healing", powerTwo: "" },
+      { normal: "Complete Shinryu Unreal with your best Dragon Glam", powerOne: "Take a picture mid combat looking fierce", powerTwo: "" },
+      { normal: "Complete Windwurst as a Melee DPS", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Windwurst as a Tank", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Windwurst as a Healer", powerOne: "Have no one die due to insufficient healing", powerTwo: "" },
+      { normal: "Complete Enuo Extreme as a Tank", powerOne: "No Vuln Stacks", powerTwo: "" },
+      { normal: "Complete Enuo Extreme as a Healer", powerOne: "Have no one die due to insufficient healing", powerTwo: "" },
+      { normal: "Complete Enuo Extreme as a DPS", powerOne: "Parse 75 or higher", powerTwo: "" }
+    ];
+
+    const list = document.querySelector("#challengeList");
+    const count = document.querySelector("#challengeCount");
+    const search = document.querySelector("#searchInput");
+    const noResults = document.querySelector("#noResults");
+    let allChallenges = [];
+
+    function escapeHTML(value) {
+      return String(value || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === "\"" && quoted && next === "\"") {
+          cell += "\"";
+          i += 1;
+        } else if (char === "\"") {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          row.push(cell.trim());
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell.trim());
+          if (row.some(Boolean)) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell.trim());
+      if (row.some(Boolean)) rows.push(row);
+      return rows;
+    }
+
+    function normalizeRows(rows) {
+      const withoutHeader = rows[0] && /normal|challenge|power/i.test(rows[0].join(" "))
+        ? rows.slice(1)
+        : rows;
+
+      return withoutHeader
+        .filter((row) => row.some(Boolean))
+        .map((row) => ({
+          normal: row[0] || "",
+          powerOne: row[1] || "",
+          powerTwo: row[2] || ""
+        }));
+    }
+
+    function renderChallenges(challenges) {
+      const query = search.value.trim().toLowerCase();
+      const filtered = challenges.filter((challenge, index) => {
+        const haystack = `${index + 1} ${challenge.normal} ${challenge.powerOne} ${challenge.powerTwo}`.toLowerCase();
+        return haystack.includes(query);
+      });
+
+      list.innerHTML = filtered.map((challenge, filteredIndex) => {
+        const originalIndex = challenges.indexOf(challenge) + 1;
+        const hasPowerTwo = Boolean(challenge.powerTwo);
+        const rowClass = hasPowerTwo ? "" : " no-power-two";
+        const powerOneTitle = hasPowerTwo ? "Power-Up I" : "Power-Up";
+        const powerTwoMarkup = hasPowerTwo
+          ? `
+            <section class="bubble power">
+              <h2>Power-Up II</h2>
+              <p>${escapeHTML(challenge.powerTwo)}</p>
+            </section>
+          `
+          : "";
+
+        return `
+          <article class="challenge${rowClass}" style="--delay: ${Math.min(filteredIndex * 45, 450)}ms">
+            <div class="number" aria-label="Challenge ${originalIndex}">${originalIndex}</div>
+            <section class="bubble normal">
+              <h2>Normal Challenge</h2>
+              <p>${escapeHTML(challenge.normal || "Challenge coming soon.")}</p>
+            </section>
+            <section class="bubble power">
+              <h2>${powerOneTitle}</h2>
+              <p>${escapeHTML(challenge.powerOne || "No power-up listed yet.")}</p>
+            </section>
+            ${powerTwoMarkup}
+          </article>
+        `;
+      }).join("");
+
+      count.textContent = challenges.length;
+      noResults.style.display = filtered.length ? "none" : "block";
+    }
+
+    async function loadChallenges() {
+      if (!SHEET_CSV_URL) {
+        allChallenges = fallbackChallenges;
+        renderChallenges(allChallenges);
+        return;
+      }
+
+      try {
+        const response = await fetch(SHEET_CSV_URL);
+        if (!response.ok) throw new Error("Sheet could not be loaded.");
+        const rows = parseCSV(await response.text());
+        allChallenges = normalizeRows(rows);
+      } catch (error) {
+        console.warn(error);
+        allChallenges = fallbackChallenges;
+      }
+
+      renderChallenges(allChallenges);
+    }
+
+    search.addEventListener("input", () => renderChallenges(allChallenges));
+    loadChallenges();
+  </script>
+</body>
+</html>
