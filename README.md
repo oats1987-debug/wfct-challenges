@@ -2,6 +2,8 @@
 
 A public landing page for WFCT bingo challenge details.
 
+Live site: https://oats1987-debug.github.io/wfct-challenges/
+
 The page loads challenge rows from the shared Google Sheet and falls back to the embedded challenge list if the sheet cannot be reached.
 
 ## Files
